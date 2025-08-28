@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: Ai_time_table-api
+    ports:
+      - '3000:3000'
+    environment:
+    depends_on:
+      - mysql
+    volumes:
+      - /app/node_modules
+    networks:
+      - app-network
+
+  mysql:
+    image: mysql:8
+    container_name: mysql-db
+    restart: always
+    ports:
+      - '3330:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: AI_TIME_TABLE
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - type: volume
+        target: /var/lib/mysql
+    networks:
+      - app-network
+
+  mysql_test: 
+    image: mysql:8
+    container_name: mysql-db-test
+    restart: no
+    ports:
+      - '3300:3306'   # host 3300 -> container 3306
+    environment:
+    volumes:
+     - mysql_test_data:/var/lib/mysql 
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 5
+    networks:
+      - app-network
+volumes:
+  mysql_test_data:   # ✅ Khai báo volume có tên
+networks:
+  app-network:
+    driver: bridge

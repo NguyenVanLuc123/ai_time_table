@@ -1,0 +1,12 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# echo "▶️ Running lint-staged..."
+# # npx lint-staged || exit 1
+
+# echo "✅ Lint passed."
+
+echo "🧪 Running test:e2e:once..."
+npm run test:e2e:once || exit 1
+
+echo "✅ Tests passed. Commit accepted."

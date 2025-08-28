@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum OccupationalType {
+  student
+  working
+}
+
+enum RoleType {
+  silver_user
+  gold_user
+  admin
+}
+
+enum StatusType {
+  active
+  blocked
+}
+
+model users {
+  id             String            @id @default(uuid())
+  google_id      String?           @unique 
+  email          String?           @unique
+  username       String
+  role           RoleType          @default(silver_user)
+  occupational   OccupationalType? @default(student)
+  status         StatusType        @default(active)
+  access_token   String?           @db.VarChar(255)
+  refresh_token  String?           @db.VarChar(255)
+  updated_at     DateTime?         @updatedAt
+  created_at     DateTime          @default(now())
+  messages       user_messengers[]
+  chatResponses  chat_responses[]
+  timeTable      time_tables[]
+  loginSession  loginSessions[]
+  isFirstLogin   Boolean           @default(false)
+  password       String?
+}
+
+model user_messengers {
+  id               Int       @id @default(autoincrement())
+  user_id          String
+  content          String    @db.LongText
+  created_at       DateTime  @default(now())
+  isSave           Boolean   @default(false)
+  chat_response_id String      
+  user             users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  chatResponse     chat_responses? @relation(fields: [chat_response_id], references: [id], onDelete: Cascade)
+}
+
+
+model chat_responses {
+  id                  String   @id @default(uuid())
+  user_id             String       
+  content_description Json
+  content             String    @db.LongText
+  created_at          DateTime  @default(now())
+  isSave              Boolean   @default(false)
+  table_number        Int
+
+  user                users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+
+  userMessengers      user_messengers[]
+  @@unique([table_number,user_id])
+}
+
+
+model time_tables {
+  id                String   @id @default(uuid())
+  table_number      Int
+  period            String
+  week              Int
+  date              DateTime
+  dayLabel          String
+  sessions          Json
+  user_id           String
+  user              users   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  finished          Int @default(0)
+  answer            answers[]
+  session           sessions[]
+  isFeatured        Boolean     @default(false)
+}
+
+
+model answers {
+  id                  Int       @id @default(autoincrement())
+  time_tables_id      String
+  sessions_number     Int
+  exercises_number    Int
+  solution            String    @db.LongText
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+  timetable           time_tables     @relation(fields: [time_tables_id], references: [id], onDelete: Cascade)
+  @@unique([time_tables_id, exercises_number, sessions_number]) // ràng buộc 3 cột duy nhất
+}
+
+model languages{
+  id       Int      @id @default(autoincrement())
+  name     String     
+}
+
+model sessions{
+   id                  Int     @id @default(autoincrement())
+   time_table_id       String  @unique
+   session_contents    Json   
+   timetable           time_tables     @relation(fields: [time_table_id], references: [id], onDelete: Cascade)
+}
+
+model loginSessions{
+  id              Int    @id @default(autoincrement())
+  user_id         String
+  date            DateTime @db.Date
+  login_time      DateTime
+  logout_time     DateTime?
+  session_duration Int? 
+   @@unique([user_id, date]) //
+  user                users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+
