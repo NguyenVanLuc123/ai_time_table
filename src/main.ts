@@ -34,7 +34,7 @@ async function bootstrap() {
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
   const port = process.env.PORT ?? 3000;
-  const host = "localhost";
+  const host = "0.0.0.0";
 
   await app.listen(port, host);
 
